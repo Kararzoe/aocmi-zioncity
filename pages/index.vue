@@ -121,17 +121,13 @@
           </div>
           <SeriesTabs v-model="homeSeries" :series="seriesWithVideos" dark class="mb-8" />
         </ScrollReveal>
+        <!-- 2 videos, the rest in a "Show more" dropdown -->
         <Transition name="fade-swap" mode="out-in">
-          <YouTubeGrid :key="homeSeries" :videos="homeVideos" :series-labels="homeSeries === 'all' ? seriesLabels : {}"
-            :featured="homeVideos.length >= 4" dark />
+          <CollapsibleVideos :key="homeSeries" :videos="homeVideos" :initial="2" :max="8" dark
+            :series-labels="homeSeries === 'all' ? seriesLabels : {}"
+            :more-link="homeSeries === 'all' ? '/media' : `/media?series=${homeSeries}`"
+            :more-label="homeSeries === 'all' ? 'Open the Media Library' : `See all ${seriesLabels[homeSeries] || ''}`" />
         </Transition>
-        <div class="text-center mt-10">
-          <NuxtLink :to="homeSeries === 'all' ? '/media' : `/media?series=${homeSeries}`" class="btn-more dark">
-            <i class="fas fa-photo-film" />
-            {{ homeSeries === 'all' ? 'Open the Media Library' : `See all ${seriesLabels[homeSeries] || ''}` }}
-            <i class="fas fa-arrow-right text-xs" />
-          </NuxtLink>
-        </div>
       </div>
     </section>
 
@@ -242,14 +238,6 @@
             <i class="fas fa-book-open" /> See Apokalupsis devotionals in the library
           </NuxtLink>
         </div>
-        <p class="mt-8 flex items-center justify-center gap-3 text-sm text-gray-500 text-center">
-          <i class="fab fa-facebook-messenger text-blue-600 text-lg" />
-          <span>
-            Tip: send us a message on
-            <a href="https://www.facebook.com/aocmizioncity" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">Facebook</a>
-            and we'll reply with the latest download links instantly.
-          </span>
-        </p>
       </div>
     </section>
 
@@ -459,8 +447,8 @@ const homeVideos = computed(() => {
   const list = homeSeries.value === 'all'
     ? videos.value.filter(v => v.series !== 'pps')
     : videos.value.filter(v => v.series === homeSeries.value)
-  // 6 = one featured (2x2) + two beside it + one full row of three: no gaps
-  return list.slice(0, 6)
+  // 2 shown + up to 6 more in the "Show more" panel (2 rows of 3)
+  return list.slice(0, 8)
 })
 const telegramPosts = computed(() => social.value?.telegram || [])
 const tgShown = ref(3)
