@@ -14,6 +14,33 @@ export interface Video {
   publishedAt: string
   views: number
   channel: string
+  series?: string
+}
+
+/* ───────────────────────────── Series (categories) ───────────────────────────── */
+// Videos and Telegram posts are sorted into these by title. Order = display order.
+export const SERIES = [
+  { key: 'gmp', label: 'Grace, Mercy & Peace', short: 'Sunday Services', icon: 'fa-church', match: /GRACE\W*MERCY/i,
+    desc: 'Our weekly Sunday celebration services from Zion City with Dr. Prince Buma.' },
+  { key: 'apostolic', label: 'Apostolic Upgrades', short: 'Apostolic Upgrades', icon: 'fa-crown', match: /APOSTOLIC\s+UPGRADE/i,
+    desc: 'Special apostolic services with visiting ministers: impartation, revelation and spiritual elevation.' },
+  { key: 'apokalupsis', label: 'Apokalupsis', short: 'Apokalupsis', icon: 'fa-book-open', match: /APOKAL[UY]PSIS/i,
+    desc: 'The revelation of the Word: Apokalupsis Sunday services and daily devotionals.' },
+  { key: 'hosa', label: 'HOSA', short: 'HOSA', icon: 'fa-hands-holding-circle', match: /\bHOSA\b|OUTSTRETCHED\s+ARM/i,
+    desc: 'His Outstretched Arm: outreach, evangelism and the HOSA Sunday celebrations.' },
+  { key: 'healing', label: 'Healing School', short: 'Healing School', icon: 'fa-hand-holding-medical', match: /HEALING\s+SCHOOL/i,
+    desc: 'Teachings and ministrations from the annual Healing School.' },
+  { key: 'white-sunday', label: 'White Sunday', short: 'White Sunday', icon: 'fa-dove', match: /WHITE\s*SUNDAY/i,
+    desc: 'A day of gratitude, thanksgiving, praise and worship to God.' },
+  { key: 'pps', label: 'PPS Teachings', short: 'PPS Teachings', icon: 'fa-chalkboard-user', match: null,
+    desc: 'Short, practical teachings and prophetic declarations from Dr. Prince Buma.' },
+  { key: 'news', label: 'News Flash', short: 'News', icon: 'fa-bullhorn', match: /NEWS\s*FLASH/i,
+    desc: 'Headlines and highlights from the life of the ministry.' },
+] as const
+
+export function seriesFor(title: string, fallback = 'gmp') {
+  for (const s of SERIES) if (s.match && s.match.test(title)) return s.key
+  return fallback
 }
 export interface TelegramPost {
   id: number
@@ -22,8 +49,11 @@ export interface TelegramPost {
   title: string
   text: string
   photos: string[]
+  /** true for each photo that is wider than tall (good hero material) */
+  landscape: boolean[]
   image: string | null
   hasVideo: boolean
+  series: string | null
 }
 export interface LivePhoto {
   src: string
@@ -136,6 +166,137 @@ export const getYouTubeLiveStatus = defineCachedFunction(
   { name: 'yt-live', maxAge: 120, swr: true },
 )
 
+/* ───────────────────────── YouTube archive (series) ───────────────────────── */
+
+// "Streamed 7d ago", "2 weeks ago", "1mo ago" → approximate ISO date
+function relativeToIso(text: string) {
+  const m = text.match(/(\d+)\s*(second|sec|s|minute|min|m(?!o)|hour|hr|h|day|d|week|wk|w|month|mo|year|yr|y)/i)
+  if (!m) return ''
+  const n = Number(m[1])
+  const u = m[2].toLowerCase()
+  const hours =
+    u.startsWith('s') ? 0 : u.startsWith('mi') || u === 'm' ? n / 60 : u.startsWith('h') ? n
+      : u.startsWith('d') ? n * 24 : u.startsWith('w') ? n * 168 : u.startsWith('mo') ? n * 730 : n * 8760
+  return new Date(Date.now() - hours * 3600_000).toISOString()
+}
+
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+/** Service titles carry their date ("|| 29TH NOV. 2026."). Returns that day, or null. */
+function dateFromTitle(title: string, near: string) {
+  const m = title.toUpperCase().match(/\b(\d{1,2})\s*(?:ST|ND|RD|TH)?[\s.,]*(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*[\s.,]*(\d{4})?/)
+  if (!m) return null
+  const ref = near ? new Date(near) : new Date()
+  let year = m[3] ? Number(m[3]) : ref.getUTCFullYear()
+  let d = new Date(Date.UTC(year, MONTHS.indexOf(m[2]), Number(m[1]), 9))
+  // no year in the title and the date lands in the future → it was last year
+  if (!m[3] && d.getTime() - Date.now() > 7 * 86400_000) d = new Date(Date.UTC(year - 1, MONTHS.indexOf(m[2]), Number(m[1]), 9))
+  return isNaN(d.getTime()) ? null : d.toISOString()
+}
+
+const unescapeJson = (s: string) => {
+  try { return JSON.parse(`"${s}"`) as string } catch { return s }
+}
+
+/** Videos listed on a channel tab (e.g. /streams has ~30 past services, more than RSS's 15). */
+async function scrapeChannelTab(channel: ChannelKey, tab: 'streams' | 'videos'): Promise<Video[]> {
+  const ch = SOCIAL.youtube[channel]
+  try {
+    const html = await fetchText(`https://www.youtube.com/channel/${ch.id}/${tab}`)
+    const out: Video[] = []
+    for (const part of html.split('"lockupViewModel":{').slice(1)) {
+      const id = (part.match(/"contentId":"([\w-]{11})"/) || [])[1]
+      const title = unescapeJson((part.match(/"title":\{"content":"((?:[^"\\]|\\.)*)"/) || [])[1] || '').trim()
+      if (!id || !title) continue
+      const meta = [...part.slice(0, 6000).matchAll(/"text":\{"content":"([^"]*)"/g)].map((m) => m[1])
+      const when = meta.find((t) => /ago/i.test(t)) || ''
+      const vm = (meta.find((t) => /^[\d,.]+\s*[KM]?(\s*views?)?$/i.test(t.trim())) || '').match(/([\d.,]+)\s*([KM]?)/i)
+      const views = vm ? Math.round(Number(vm[1].replace(/,/g, '')) * ({ k: 1e3, m: 1e6 } as any)[vm[2].toLowerCase()] || Number(vm[1].replace(/,/g, ''))) : 0
+      out.push({
+        id, title, views, channel: ch.name,
+        url: `https://www.youtube.com/watch?v=${id}`,
+        thumbnail: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+        publishedAt: relativeToIso(when),
+      })
+    }
+    return out
+  } catch (e: any) {
+    console.error(`[social] YouTube ${tab} tab failed:`, e.message)
+    return []
+  }
+}
+
+/** Every video we can find, de-duplicated and tagged with a series, newest first. */
+export const getMediaLibrary = defineCachedFunction(
+  async () => {
+    const [rssChurch, streams, uploads, rssPps, ppsUploads, posts] = await Promise.all([
+      getYouTubeVideos('church', 15),
+      scrapeChannelTab('church', 'streams'),
+      scrapeChannelTab('church', 'videos'),
+      getYouTubeVideos('president', 15),
+      scrapeChannelTab('president', 'videos'),
+      getTelegramPosts(),
+    ])
+    const rssDates = new Map([...rssChurch, ...rssPps].map((v) => [v.id, v.publishedAt]))
+    const seenIds = new Set<string>()
+    const seenKeys = new Set<string>()
+    const videos: Video[] = []
+    const add = (list: Video[], fallbackSeries: string) => {
+      for (const v of list) {
+        const rssDate = rssDates.get(v.id)
+        const titleDate = dateFromTitle(v.title, rssDate || v.publishedAt)
+        const publishedAt = rssDate || titleDate || v.publishedAt
+        const series = seriesFor(v.title, fallbackSeries)
+        // The same service is often uploaded several times (stream restarts, edited upload)
+        // under the same or a slightly different title: same title, or same series + same day.
+        const keys = [v.title.toUpperCase().replace(/[^A-Z0-9]/g, '')]
+        if ((rssDate || titleDate) && series !== 'pps') {
+          // name before "||", minus any written date, keeps "PART 1/2/3" distinct
+          const name = v.title.split('||')[0].toUpperCase()
+            .replace(/\b\d{1,2}\s*(?:ST|ND|RD|TH)?[\s.,]*(?:JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)[A-Z]*[\s.,]*(?:\d{4})?/g, '')
+            .replace(/[^A-Z0-9]/g, '')
+          keys.push(`${series}|${name}|${publishedAt.slice(0, 10)}`)
+        }
+        if (seenIds.has(v.id) || keys.some((k) => seenKeys.has(k))) continue
+        seenIds.add(v.id)
+        keys.forEach((k) => seenKeys.add(k))
+        videos.push({ ...v, publishedAt, series })
+      }
+    }
+    add([...rssChurch, ...streams, ...uploads], 'gmp')
+    add([...rssPps, ...ppsUploads], 'pps')
+    videos.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
+
+    const telegram = posts.filter((p) => p.title.length > 3)
+    const series = SERIES.map((s) => {
+      const vids = videos.filter((v) => v.series === s.key)
+      const tg = telegram.filter((p) => p.series === s.key)
+      return {
+        key: s.key, label: s.label, short: s.short, icon: s.icon, desc: s.desc,
+        count: vids.length, telegramCount: tg.length,
+        cover: vids[0] ? `https://i.ytimg.com/vi/${vids[0].id}/hqdefault.jpg` : tg[0]?.image || null,
+        latest: vids[0]?.publishedAt || tg[0]?.date || null,
+      }
+    }).filter((s) => s.count + s.telegramCount > 0)
+
+    return { series, videos, telegram }
+  },
+  { name: 'media-library-v2', maxAge: 1800, swr: true },
+)
+
+/** Landscape photos from recent service albums, for the homepage hero. */
+export async function getHeroPhotos(limit = 4): Promise<LivePhoto[]> {
+  const posts = await getTelegramPosts()
+  const out: LivePhoto[] = []
+  // Apokalupsis albums are photographed devotional pages: too much text behind a headline.
+  for (const p of posts.filter((x) => x.photos.length >= 3 && x.series !== 'apokalupsis')) {
+    // a few photos per album so the hero shows variety
+    const picks = p.photos.filter((_, i) => p.landscape?.[i]).slice(0, 3)
+    for (const src of picks) out.push({ src, url: p.url, caption: p.title, date: p.date, source: 'telegram' })
+    if (out.length >= limit) break
+  }
+  return out.slice(0, limit)
+}
+
 /* ───────────────────────────── Telegram ───────────────────────────── */
 
 function telegramTextToPlain(fragment: string) {
@@ -159,9 +320,15 @@ function parseTelegramPage(html: string, channel: string): TelegramPost[] {
     const id = Number(post.split('/')[1])
     const textHtml = (chunk.match(/class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/) || [])[1] || ''
     const text = telegramTextToPlain(textHtml)
-    const photos = [
-      ...chunk.matchAll(/tgme_widget_message_photo_wrap[^"]*"[^>]*background-image:url\('([^']+)'\)/g),
-    ].map((m) => m[1])
+    const photoMatches = [
+      ...chunk.matchAll(/tgme_widget_message_photo_wrap[^"]*"[^>]*?style="([^"]*?)background-image:url\('([^']+)'\)/g),
+    ]
+    const photos = photoMatches.map((m) => m[2])
+    const landscape = photoMatches.map((m) => {
+      const w = Number((m[1].match(/width:(\d+)px/) || [])[1])
+      const h = Number((m[1].match(/height:(\d+)px/) || [])[1])
+      return w > 0 && h > 0 && w >= h * 1.2
+    })
     const videoThumb = (chunk.match(/tgme_widget_message_video_thumb"[^>]*background-image:url\('([^']+)'\)/) || [])[1]
     const lines = text.split('\n')
     // Series posts put the name on line 1 and the topic on line 2 ("APOKALUPSIS" / "NEVER TURN FROM GOD").
@@ -173,8 +340,10 @@ function parseTelegramPage(html: string, channel: string): TelegramPost[] {
       title: title.slice(0, 120),
       text,
       photos,
+      landscape,
       image: photos[0] || videoThumb || null,
       hasVideo: Boolean(videoThumb),
+      series: SERIES.find((s) => s.match && s.match.test(text.slice(0, 200)))?.key || null,
     })
   }
   return posts
@@ -200,7 +369,7 @@ export const getTelegramPosts = defineCachedFunction(
     const unique = [...new Map(all.map((p) => [p.id, p])).values()]
     return unique.sort((a, b) => b.id - a.id)
   },
-  { name: 'tg-posts', maxAge: 900, swr: true },
+  { name: 'tg-posts-v2', maxAge: 900, swr: true },
 )
 
 /** Posts with a caption, for "download this message" lists. */

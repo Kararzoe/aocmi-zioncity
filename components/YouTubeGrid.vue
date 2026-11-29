@@ -31,6 +31,10 @@
             class="absolute left-4 top-4 bg-red-600 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow">
             Latest service
           </span>
+          <span v-else-if="v.series && seriesLabels[v.series]"
+            class="absolute left-3 top-3 bg-[#0a1128]/70 backdrop-blur-md text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full">
+            {{ seriesLabels[v.series] }}
+          </span>
         </button>
       </div>
       <div class="p-4 md:p-5">
@@ -55,6 +59,8 @@ defineProps({
   videos: { type: Array, default: () => [] },
   dark: { type: Boolean, default: false },
   featured: { type: Boolean, default: true },
+  /** optional { seriesKey: 'Label' } to show a series badge on each card */
+  seriesLabels: { type: Object, default: () => ({}) },
 })
 const playing = ref(null)
 
