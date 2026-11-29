@@ -1,7 +1,8 @@
 <template>
   <div>
     <!-- Hero -->
-    <div class="hero-section">
+    <div class="hero-section has-slides">
+      <HeroSlideshow :images="heroImages" />
       <div class="hero-orb hero-orb-1" style="z-index:1" />
       <div class="hero-orb hero-orb-2" style="z-index:1" />
       <div class="hero-orb hero-orb-3" style="z-index:1" />
@@ -12,6 +13,15 @@
       <div class="hero-glow" style="z-index:1" />
       <div class="hero-fade-bottom" />
       <div class="max-w-5xl mx-auto text-center px-4 relative" style="z-index:3">
+        <div class="animate-fade-in-up flex justify-center mb-5">
+          <a v-if="live.status === 'live'" :href="liveUrl" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-red-600 text-xs font-bold text-white tracking-wide shadow-lg shadow-red-600/40 hover:bg-red-700 transition">
+            <span class="w-2 h-2 rounded-full bg-white animate-pulse" /> WE ARE LIVE NOW &bull; Tap to join
+          </a>
+          <span v-else class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-white tracking-wide shadow-lg">
+            <span class="live-dot" /> Sundays 9:00 AM WAT &bull; Live from Zion City
+          </span>
+        </div>
         <p class="animate-fade-in-up text-white/60 uppercase tracking-[0.35em] text-xs md:text-sm mb-4 font-medium">Welcome to</p>
         <div class="flex justify-center mb-6">
           <div class="animate-line-expand h-[2px] bg-gradient-to-r from-transparent via-white/50 to-transparent" />
@@ -23,12 +33,19 @@
         <p class="animate-fade-in-up animate-delay-3 text-base md:text-lg text-white/70 mb-10 max-w-xl mx-auto leading-relaxed font-light">
           Conveying the message of reconciliation with the demonstration of Spirit and Power
         </p>
-        <div class="animate-fade-in-up animate-delay-4 flex flex-col sm:flex-row gap-3 justify-center">
-          <a href="https://youtube.com/@aocmizioncity" target="_blank"
-            class="bg-red-600 text-white px-7 py-3 rounded-full font-semibold text-sm hover:bg-red-700 transition-all duration-300 shadow-lg inline-flex items-center gap-2">
-            <i class="fab fa-youtube" /> Watch Live
+        <div class="animate-fade-in-up animate-delay-4 flex flex-col sm:flex-row gap-3 justify-center items-center">
+          <NuxtLink to="/live"
+            class="bg-red-600 text-white px-7 py-3 rounded-full font-semibold text-sm hover:bg-red-700 transition-all duration-300 shadow-lg shadow-red-600/30 inline-flex items-center gap-2">
+            <i class="fab fa-youtube" /> {{ live.status === 'live' ? 'Watch Live Now' : 'Watch Live' }}
+          </NuxtLink>
+          <a href="https://t.me/zioncitymessages" target="_blank" rel="noopener noreferrer"
+            class="btn-outline text-sm inline-flex items-center gap-2">
+            <i class="fab fa-telegram" /> Download Messages
           </a>
         </div>
+      </div>
+      <div class="absolute bottom-24 left-1/2 -translate-x-1/2 hidden md:block animate-fade-in-up animate-delay-4" style="z-index:3">
+        <div class="scroll-cue" />
       </div>
     </div>
 
@@ -83,6 +100,32 @@
       </div>
     </section>
 
+    <!-- Latest services from YouTube (live feed) -->
+    <section v-if="churchVideos.length" class="py-24 bg-gradient-to-b from-[#0a1128] via-[#10183a] to-[#0a1128] text-white aurora">
+      <div class="max-w-6xl mx-auto px-4">
+        <ScrollReveal anim="fadeUp">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <span class="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-red-300 px-3 py-1 rounded-full text-xs uppercase tracking-widest font-bold">
+                <i class="fab fa-youtube" /> Fresh from YouTube
+              </span>
+              <h2 class="text-3xl md:text-5xl font-extrabold mt-3 tracking-tight">Watch Our Latest Services</h2>
+              <p class="text-white/70 text-sm md:text-base mt-3 max-w-xl">
+                Every Sunday service from Zion City, updated automatically from our YouTube channel. Tap any video to play it right here.
+              </p>
+            </div>
+            <a href="https://youtube.com/@aocmizioncity?sub_confirmation=1" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-full font-semibold text-sm inline-flex items-center gap-2 shadow-lg shadow-red-600/30">
+              <i class="fab fa-youtube" /> Subscribe
+            </a>
+          </div>
+        </ScrollReveal>
+        <ScrollReveal anim="zoomIn">
+          <YouTubeGrid :videos="churchVideos" dark />
+        </ScrollReveal>
+      </div>
+    </section>
+
     <!-- About -->
     <section class="py-16">
       <ScrollReveal anim="fadeUp">
@@ -133,6 +176,61 @@
           <NuxtLink to="/our-messages" class="btn-outline text-sm">View More</NuxtLink>
           <a href="https://t.me/zioncitymessages" target="_blank" class="btn-outline text-sm inline-flex items-center gap-2">
             <i class="fab fa-telegram" /> Download on Telegram
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fresh from Telegram (live feed) -->
+    <section v-if="telegramPosts.length" class="py-20 bg-gradient-to-b from-sky-50 to-white relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl pointer-events-none" />
+      <div class="max-w-6xl mx-auto px-4 relative">
+        <ScrollReveal anim="fadeUp">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div>
+              <span class="inline-flex items-center gap-2 bg-sky-100 text-sky-700 px-3 py-1 rounded-full text-xs uppercase tracking-widest font-bold">
+                <i class="fab fa-telegram" /> Fresh on Telegram
+              </span>
+              <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mt-3 tracking-tight">Download This Week's Messages</h2>
+              <p class="text-gray-500 text-sm md:text-base mt-2 max-w-xl">
+                Straight from our Telegram channel. Tap a message to open it in Telegram and save the audio to your phone.
+              </p>
+            </div>
+            <a href="https://t.me/zioncitymessages" target="_blank" rel="noopener noreferrer"
+              class="shrink-0 inline-flex items-center gap-2 bg-[#229ED9] hover:bg-[#1c8cc2] text-white px-6 py-3 rounded-full font-semibold text-xs md:text-sm shadow-lg hover:shadow-sky-500/30 transition">
+              <i class="fab fa-telegram text-base" /> Open the Telegram channel
+            </a>
+          </div>
+        </ScrollReveal>
+        <TelegramFeed :posts="telegramPosts" />
+        <p class="mt-8 flex items-center justify-center gap-3 text-sm text-gray-500 text-center">
+          <i class="fab fa-facebook-messenger text-blue-600 text-lg" />
+          <span>
+            Tip: send us a message on
+            <a href="https://www.facebook.com/aocmizioncity" target="_blank" rel="noopener noreferrer" class="font-semibold text-blue-600 hover:underline">Facebook</a>
+            and we'll reply with the latest download links instantly.
+          </span>
+        </p>
+      </div>
+    </section>
+
+    <!-- PPS teachings from Dr. Prince Buma's YouTube channel -->
+    <section v-if="ppsVideos.length" class="py-20 bg-gray-50">
+      <div class="max-w-6xl mx-auto px-4">
+        <ScrollReveal anim="fadeUp">
+          <div class="text-center mb-10">
+            <span class="purple-text">Daily Word</span>
+            <h2 class="section-title mt-2">PPS Teachings with Dr. Prince Buma</h2>
+            <p class="text-gray-500 text-sm max-w-xl mx-auto">Fresh teachings straight from Dr. Prince Buma's YouTube channel.</p>
+          </div>
+        </ScrollReveal>
+        <ScrollReveal anim="fadeUp">
+          <YouTubeGrid :videos="ppsVideos" :featured="false" />
+        </ScrollReveal>
+        <div class="text-center mt-8">
+          <a href="https://youtube.com/@drprincebuma" target="_blank" rel="noopener noreferrer"
+            class="bg-red-600 text-white px-7 py-3 rounded-full font-semibold text-xs md:text-sm inline-flex items-center gap-2 hover:bg-red-700 transition shadow-lg">
+            <i class="fab fa-youtube" /> Watch All PPS Teachings
           </a>
         </div>
       </div>
@@ -250,26 +348,20 @@
     </section>
 
     <!-- Gallery -->
-    <section class="py-16 bg-gray-50">
+    <section class="py-16 bg-gray-50 overflow-hidden">
       <ScrollReveal anim="fadeUp">
-      <div class="max-w-6xl mx-auto px-4">
-        <div class="text-center mb-8">
-          <span class="purple-text">Pictorial Moments</span>
-          <h2 class="section-title mt-2">Live at AOCMI-ZIONCITY</h2>
+        <div class="text-center mb-8 px-4">
+          <span class="purple-text inline-flex items-center gap-2"><span class="live-dot" /> Live from Zion City</span>
+          <h2 class="section-title mt-2">Life &amp; Fellowship at AOCMI-ZIONCITY</h2>
+          <p class="text-gray-500 text-sm max-w-lg mx-auto">Real moments from our latest services, updated automatically from our social channels.</p>
         </div>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
-          <div v-for="(src, i) in galleryImages" :key="src"
-            class="overflow-hidden rounded-2xl shadow-sm group relative"
-            :style="{ animationDelay: `${i * 0.05}s` }">
-            <img :src="src" alt="AOCMI" loading="lazy" class="w-full h-36 md:h-44 object-cover group-hover:scale-110 transition-transform duration-700" />
-            <div class="absolute inset-0 bg-gradient-to-t from-[#1a237e]/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl" />
-          </div>
-        </div>
-        <div class="text-center mt-7">
-          <NuxtLink to="/gallery" class="btn-blue text-xs">View Full Gallery &nbsp;<i class="fas fa-arrow-right text-[10px]" /></NuxtLink>
-        </div>
-      </div>
       </ScrollReveal>
+      <ScrollReveal anim="fadeIn">
+        <PhotoMarquee :photos="marqueePhotos" />
+      </ScrollReveal>
+      <div class="text-center mt-8">
+        <NuxtLink to="/gallery" class="btn-blue text-xs">View Full Gallery &nbsp;<i class="fas fa-arrow-right text-[10px]" /></NuxtLink>
+      </div>
     </section>
 
     <!-- Partner + Follow -->
@@ -336,6 +428,23 @@ const { data: testimonyData } = useFetch('/api/testimonies')
 const messages = computed(() => msgData.value?.messages?.slice(0, 6) || [])
 const wordOfTheYear = computed(() => wordData.value)
 const galleryImages = computed(() => (galleryData.value?.photos || []).slice(0, 8).map(p => p.img))
+
+// Live social content (YouTube, Telegram, Facebook) — see server/utils/social.ts
+const { data: social } = useFetch('/api/social', { query: { source: 'home' } })
+const churchVideos = computed(() => social.value?.churchVideos || [])
+const ppsVideos = computed(() => social.value?.ppsVideos || [])
+const telegramPosts = computed(() => social.value?.telegram || [])
+const live = computed(() => social.value?.live || { status: 'offline', videoId: null })
+const liveUrl = computed(() => live.value.videoId ? `https://www.youtube.com/watch?v=${live.value.videoId}` : 'https://youtube.com/@aocmizioncity')
+// Social photos first, then photos uploaded through the admin gallery.
+const marqueePhotos = computed(() => {
+  const livePhotos = (social.value?.photos || []).filter(p => p.source !== 'local')
+  const uploaded = galleryImages.value.map(src => ({ src, url: null, caption: '', source: 'local' }))
+  const local = (social.value?.photos || []).filter(p => p.source === 'local')
+  return [...livePhotos, ...uploaded, ...local].slice(0, 24)
+})
+// Hero uses curated congregation photos (social feeds include text-heavy flyers that clash with the headline).
+const heroImages = ['/img/home-page-1.png', '/img/church-1.jpg', '/img/photo_2026-03-16_21-54-09.jpg', '/img/church-5.jpg', '/img/church-9.jpg']
 const news = computed(() => newsData.value?.news?.slice(0, 3) || [])
 const testimonies = computed(() => testimonyData.value?.testimonies?.slice(0, 3) || [])
 

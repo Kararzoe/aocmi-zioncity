@@ -1,5 +1,6 @@
 <template>
   <div>
+    <div class="scroll-progress" aria-hidden="true" />
     <AnnouncementBanner />
     <TheNavbar />
     <main>
