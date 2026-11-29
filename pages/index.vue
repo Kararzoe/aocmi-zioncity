@@ -101,17 +101,17 @@
     </section>
 
     <!-- Latest services from YouTube (live feed) -->
-    <section v-if="churchVideos.length" class="py-24 bg-gradient-to-b from-[#0a1128] via-[#10183a] to-[#0a1128] text-white aurora">
+    <section v-if="videos.length" class="py-24 bg-gradient-to-b from-[#0a1128] via-[#10183a] to-[#0a1128] text-white aurora">
       <div class="max-w-6xl mx-auto px-4">
         <ScrollReveal anim="fadeUp">
-          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
             <div>
               <span class="inline-flex items-center gap-2 bg-white/10 border border-white/15 text-red-300 px-3 py-1 rounded-full text-xs uppercase tracking-widest font-bold">
                 <i class="fab fa-youtube" /> Fresh from YouTube
               </span>
               <h2 class="text-3xl md:text-5xl font-extrabold mt-3 tracking-tight">Watch Our Latest Services</h2>
               <p class="text-white/70 text-sm md:text-base mt-3 max-w-xl">
-                Every Sunday service from Zion City, updated automatically from our YouTube channel. Tap any video to play it right here.
+                Pick a series below. Everything updates automatically from our YouTube channels, and you can tap any video to play it right here.
               </p>
             </div>
             <a href="https://youtube.com/@aocmizioncity?sub_confirmation=1" target="_blank" rel="noopener noreferrer"
@@ -119,9 +119,40 @@
               <i class="fab fa-youtube" /> Subscribe
             </a>
           </div>
+          <SeriesTabs v-model="homeSeries" :series="seriesWithVideos" dark class="mb-8" />
         </ScrollReveal>
-        <ScrollReveal anim="zoomIn">
-          <YouTubeGrid :videos="churchVideos" dark />
+        <Transition name="fade-swap" mode="out-in">
+          <YouTubeGrid :key="homeSeries" :videos="homeVideos" :series-labels="homeSeries === 'all' ? seriesLabels : {}"
+            :featured="homeVideos.length >= 4" dark />
+        </Transition>
+        <div class="text-center mt-10">
+          <NuxtLink :to="homeSeries === 'all' ? '/media' : `/media?series=${homeSeries}`" class="btn-more dark">
+            <i class="fas fa-photo-film" />
+            {{ homeSeries === 'all' ? 'Open the Media Library' : `See all ${seriesLabels[homeSeries] || ''}` }}
+            <i class="fas fa-arrow-right text-xs" />
+          </NuxtLink>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explore our series -->
+    <section v-if="series.length" class="py-20 bg-white relative overflow-hidden">
+      <div class="absolute -top-32 -left-32 w-96 h-96 bg-purple-100/60 rounded-full blur-3xl pointer-events-none" />
+      <div class="max-w-6xl mx-auto px-4 relative">
+        <ScrollReveal anim="fadeUp">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+              <span class="purple-text">Series & Special Services</span>
+              <h2 class="text-3xl md:text-4xl font-extrabold text-gray-900 mt-2 tracking-tight">Explore Our Series</h2>
+              <p class="text-gray-500 text-sm md:text-base mt-2 max-w-xl">Grace, Mercy & Peace, Apostolic Upgrades, Apokalupsis, HOSA and more, each with its own collection.</p>
+            </div>
+            <NuxtLink to="/media" class="text-sm font-semibold text-purple-700 hover:underline whitespace-nowrap">
+              Browse all <i class="fas fa-arrow-right text-xs" />
+            </NuxtLink>
+          </div>
+        </ScrollReveal>
+        <ScrollReveal anim="fadeUp">
+          <SeriesCards :series="series" />
         </ScrollReveal>
       </div>
     </section>
@@ -202,7 +233,15 @@
             </a>
           </div>
         </ScrollReveal>
-        <TelegramFeed :posts="telegramPosts" />
+        <TelegramFeed :posts="telegramPosts.slice(0, tgShown)" />
+        <div v-if="telegramPosts.length > 3" class="text-center mt-8">
+          <button v-if="tgShown < telegramPosts.length" class="btn-more" @click="tgShown += 3">
+            <i class="fas fa-chevron-down" /> View more messages
+          </button>
+          <NuxtLink v-else to="/media?series=apokalupsis" class="btn-more">
+            <i class="fas fa-book-open" /> See Apokalupsis devotionals in the library
+          </NuxtLink>
+        </div>
         <p class="mt-8 flex items-center justify-center gap-3 text-sm text-gray-500 text-center">
           <i class="fab fa-facebook-messenger text-blue-600 text-lg" />
           <span>
@@ -214,27 +253,6 @@
       </div>
     </section>
 
-    <!-- PPS teachings from Dr. Prince Buma's YouTube channel -->
-    <section v-if="ppsVideos.length" class="py-20 bg-gray-50">
-      <div class="max-w-6xl mx-auto px-4">
-        <ScrollReveal anim="fadeUp">
-          <div class="text-center mb-10">
-            <span class="purple-text">Daily Word</span>
-            <h2 class="section-title mt-2">PPS Teachings with Dr. Prince Buma</h2>
-            <p class="text-gray-500 text-sm max-w-xl mx-auto">Fresh teachings straight from Dr. Prince Buma's YouTube channel.</p>
-          </div>
-        </ScrollReveal>
-        <ScrollReveal anim="fadeUp">
-          <YouTubeGrid :videos="ppsVideos" :featured="false" />
-        </ScrollReveal>
-        <div class="text-center mt-8">
-          <a href="https://youtube.com/@drprincebuma" target="_blank" rel="noopener noreferrer"
-            class="bg-red-600 text-white px-7 py-3 rounded-full font-semibold text-xs md:text-sm inline-flex items-center gap-2 hover:bg-red-700 transition shadow-lg">
-            <i class="fab fa-youtube" /> Watch All PPS Teachings
-          </a>
-        </div>
-      </div>
-    </section>
 
     <!-- Word of the Year -->
     <section v-if="wordOfTheYear" class="py-20 relative overflow-hidden" style="background: linear-gradient(135deg, #0a1128 0%, #1a237e 60%, #4a148c 100%)">
@@ -431,9 +449,21 @@ const galleryImages = computed(() => (galleryData.value?.photos || []).slice(0, 
 
 // Live social content (YouTube, Telegram, Facebook) — see server/utils/social.ts
 const { data: social } = useFetch('/api/social', { query: { source: 'home' } })
-const churchVideos = computed(() => social.value?.churchVideos || [])
-const ppsVideos = computed(() => social.value?.ppsVideos || [])
+const series = computed(() => social.value?.series || [])
+const videos = computed(() => social.value?.videos || [])
+const seriesWithVideos = computed(() => series.value.filter(s => s.count > 0))
+const seriesLabels = computed(() => Object.fromEntries(series.value.map(s => [s.key, s.short || s.label])))
+// Series tabs on the "Latest services" section. "All" shows church services (PPS has its own tab).
+const homeSeries = ref('all')
+const homeVideos = computed(() => {
+  const list = homeSeries.value === 'all'
+    ? videos.value.filter(v => v.series !== 'pps')
+    : videos.value.filter(v => v.series === homeSeries.value)
+  // 6 = one featured (2x2) + two beside it + one full row of three: no gaps
+  return list.slice(0, 6)
+})
 const telegramPosts = computed(() => social.value?.telegram || [])
+const tgShown = ref(3)
 const live = computed(() => social.value?.live || { status: 'offline', videoId: null })
 const liveUrl = computed(() => live.value.videoId ? `https://www.youtube.com/watch?v=${live.value.videoId}` : 'https://youtube.com/@aocmizioncity')
 // Social photos first, then photos uploaded through the admin gallery.
@@ -443,8 +473,14 @@ const marqueePhotos = computed(() => {
   const local = (social.value?.photos || []).filter(p => p.source === 'local')
   return [...livePhotos, ...uploaded, ...local].slice(0, 24)
 })
-// Hero uses curated congregation photos (social feeds include text-heavy flyers that clash with the headline).
-const heroImages = ['/img/home-page-1.png', '/img/church-1.jpg', '/img/photo_2026-03-16_21-54-09.jpg', '/img/church-5.jpg', '/img/church-9.jpg']
+// Hero rotates live service photos (landscape shots from Telegram albums) with church photos as backup.
+// HeroSlideshow applies a brand colour grade so every photo blends with the design.
+const heroImages = computed(() => [
+  ...(social.value?.hero || []),
+  { src: '/img/home-page-1.png', caption: 'Welcome to Zion City' },
+  { src: '/img/church-1.jpg', caption: 'Worship at Zion City' },
+  { src: '/img/photo_2026-03-16_21-54-09.jpg', caption: 'Life & fellowship at AOCMI' },
+])
 const news = computed(() => newsData.value?.news?.slice(0, 3) || [])
 const testimonies = computed(() => testimonyData.value?.testimonies?.slice(0, 3) || [])
 
@@ -486,6 +522,9 @@ const followLinks = [
 </script>
 
 <style scoped>
+.fade-swap-enter-active, .fade-swap-leave-active { transition: opacity 0.3s ease, transform 0.3s ease; }
+.fade-swap-enter-from { opacity: 0; transform: translateY(12px); }
+.fade-swap-leave-to { opacity: 0; transform: translateY(-6px); }
 .woty-img {
   opacity: 0;
   animation: slideInLeft 0.7s ease forwards 0.1s;

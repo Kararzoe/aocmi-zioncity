@@ -11,14 +11,20 @@ export default defineEventHandler(async (event) => {
 
   switch (q.source) {
     case 'home': {
-      const [churchVideos, ppsVideos, live, telegram, photos] = await Promise.all([
-        getYouTubeVideos('church', 7),
-        getYouTubeVideos('president', 6),
+      const [library, live, telegram, photos, hero] = await Promise.all([
+        getMediaLibrary(),
         getYouTubeLiveStatus(),
-        getTelegramMessages(6),
+        getTelegramMessages(12),
         getLivePhotos(24),
+        getHeroPhotos(4),
       ])
-      return { churchVideos, ppsVideos, live, telegram, photos }
+      return { series: library.series, videos: library.videos, live, telegram, photos, hero }
+    }
+    case 'media':
+      return getMediaLibrary()
+    case 'series': {
+      const { series } = await getMediaLibrary()
+      return series
     }
     case 'telegram':
       return getTelegramMessages(limit)
