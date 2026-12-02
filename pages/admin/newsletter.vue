@@ -25,5 +25,5 @@
 definePageMeta({ layout: 'admin' })
 const { data } = await useFetch('/api/newsletter')
 const subscribers = computed(() => data.value?.subscribers || [])
-useHead({ title: 'Admin — Newsletter' })
+useHead({ title: 'Admin | Newsletter' })
 </script>

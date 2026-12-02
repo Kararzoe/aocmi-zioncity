@@ -3,7 +3,7 @@
     <div class="pt-32 pb-20 text-white text-center" style="background: linear-gradient(135deg, #0a1128 0%, #1a237e 100%)">
       <span class="text-white/60 uppercase tracking-[0.2em] text-sm">We're Praying With You</span>
       <h1 class="text-4xl md:text-5xl font-bold mt-2">Prayer Request</h1>
-      <p class="text-white/60 mt-4 max-w-xl mx-auto text-sm">"The prayer of a righteous person is powerful and effective." — James 5:16</p>
+      <p class="text-white/60 mt-4 max-w-xl mx-auto text-sm">"The prayer of a righteous person is powerful and effective." (James 5:16)</p>
     </div>
     <div class="max-w-2xl mx-auto px-4 py-12">
       <p class="text-center text-gray-500 mb-8 leading-relaxed">Share your prayer request with us. Our prayer team will intercede on your behalf.</p>

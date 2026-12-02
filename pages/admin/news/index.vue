@@ -44,5 +44,5 @@ const del = async (id) => {
     refresh()
   } catch { error('Failed to delete') }
 }
-useHead({ title: 'Admin — News' })
+useHead({ title: 'Admin | News' })
 </script>

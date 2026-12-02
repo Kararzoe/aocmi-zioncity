@@ -41,5 +41,5 @@ const create = async () => {
   loading.value = false
   refresh()
 }
-useHead({ title: 'Admin — Sermon Series' })
+useHead({ title: 'Admin | Sermon Series' })
 </script>

@@ -31,5 +31,5 @@ const del = async (id) => {
     refresh()
   } catch { error('Failed') }
 }
-useHead({ title: 'Admin — Store' })
+useHead({ title: 'Admin | Store' })
 </script>

@@ -157,7 +157,7 @@ const palettes = [
 const cardGradient = (i) => palettes[i % palettes.length].gradient
 const orbColor = (i) => palettes[i % palettes.length].orb
 
-useHead({ title: 'Testimonies — AOCMI Zion City' })
+useHead({ title: 'Testimonies | AOCMI Zion City' })
 </script>
 
 <style scoped>

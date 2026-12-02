@@ -43,5 +43,5 @@ const del = async (id) => {
   success('Deleted')
   refresh()
 }
-useHead({ title: 'Admin — Prayer Requests' })
+useHead({ title: 'Admin | Prayer Requests' })
 </script>

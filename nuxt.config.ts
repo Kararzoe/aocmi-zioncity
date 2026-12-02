@@ -4,9 +4,9 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   app: {
     head: {
-      title: 'AOCMI Zion City — Ambassadors of Christ Ministries International',
+      title: 'AOCMI Zion City | Ambassadors of Christ Ministries International',
       meta: [
-        { name: 'description', content: "Ambassadors of Christ Ministries International (Zion City) — devoted to expository preaching and teaching of God's word." },
+        { name: 'description', content: "Ambassadors of Christ Ministries International (Zion City), devoted to expository preaching and teaching of God's word." },
         { name: 'keywords', content: 'AOCMI, Zion City, church in Jos, Ambassadors of Christ, Ministries International' },
         { name: 'theme-color', content: '#1a237e' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },

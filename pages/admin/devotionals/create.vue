@@ -33,5 +33,5 @@ const submit = async (e) => {
   }
   loading.value = false
 }
-useHead({ title: 'Admin — Add Devotional' })
+useHead({ title: 'Admin | Add Devotional' })
 </script>

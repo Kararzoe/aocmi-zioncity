@@ -64,5 +64,5 @@ const del = async (id) => {
   await $fetch(`/api/users/${id}`, { method: 'DELETE' })
   refresh()
 }
-useHead({ title: 'Admin — Users' })
+useHead({ title: 'Admin | Users' })
 </script>

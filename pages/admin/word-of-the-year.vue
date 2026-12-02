@@ -42,5 +42,5 @@ const submit = async (e) => {
     loading.value = false
   }
 }
-useHead({ title: 'Admin — Word of the Year' })
+useHead({ title: 'Admin | Word of the Year' })
 </script>

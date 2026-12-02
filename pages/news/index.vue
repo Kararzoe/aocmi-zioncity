@@ -18,7 +18,7 @@
     <div v-if="activeTab === 'calendar'" class="space-y-3">
       <div v-for="n in filtered" :key="n.id" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 flex gap-4 items-start hover:shadow-md transition">
         <div class="shrink-0 bg-[#1a237e] text-white rounded-xl w-14 text-center py-2">
-          <p class="text-lg font-black leading-none">{{ n.eventDate ? new Date(n.eventDate).getDate() : '—' }}</p>
+          <p class="text-lg font-black leading-none">{{ n.eventDate ? new Date(n.eventDate).getDate() : '-' }}</p>
           <p class="text-[10px] uppercase tracking-wide opacity-70">{{ n.eventDate ? new Date(n.eventDate).toLocaleDateString('en-US', { month: 'short' }) : '' }}</p>
         </div>
         <div class="flex-1">
@@ -77,5 +77,5 @@ const typeStyle = (type) => ({
   fast:    { label: 'Fast',    badge: 'bg-orange-100 text-orange-700' },
 }[type] || { label: type, badge: 'bg-gray-100 text-gray-600' })
 
-useHead({ title: 'News & Calendar — AOCMI Zion City' })
+useHead({ title: 'News & Calendar | AOCMI Zion City' })
 </script>

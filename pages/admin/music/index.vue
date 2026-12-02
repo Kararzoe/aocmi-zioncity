@@ -42,5 +42,5 @@ const del = async (slug) => {
     refresh()
   } catch { error('Failed') }
 }
-useHead({ title: 'Admin — Music' })
+useHead({ title: 'Admin | Music' })
 </script>

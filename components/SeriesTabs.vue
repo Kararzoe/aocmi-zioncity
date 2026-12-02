@@ -22,7 +22,7 @@
         @click="select(s.key, $event)"
       >
         <i :class="`fas ${s.icon}`" /> {{ s.short || s.label }}
-        <span class="series-count">{{ s.count + (countTelegram ? s.telegramCount : 0) }}</span>
+        <span class="series-count">{{ s.count + (countTelegram ? s.telegramCount + (s.instagramCount || 0) : 0) }}</span>
       </button>
     </div>
   </div>
@@ -39,7 +39,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 const scroller = ref(null)
-const total = computed(() => props.series.reduce((n, s) => n + s.count + (props.countTelegram ? s.telegramCount : 0), 0))
+const total = computed(() => props.series.reduce((n, s) => n + s.count + (props.countTelegram ? s.telegramCount + (s.instagramCount || 0) : 0), 0))
 
 function select(key, e) {
   emit('update:modelValue', key)

@@ -11,7 +11,7 @@
             </div>
           </div>
           <p class="text-white/60 text-sm leading-relaxed mb-4">
-            Ambassador of Christ Ministries International — devoted to expository preaching and teaching of God's word.
+            Ambassador of Christ Ministries International, devoted to expository preaching and teaching of God's word.
           </p>
           <div class="flex gap-3">
             <a v-for="s in socials" :key="s.icon" :href="s.href" target="_blank"

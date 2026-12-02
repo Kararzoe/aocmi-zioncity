@@ -445,6 +445,33 @@ main { overflow-x: clip; }
 .collapse-panel.open { grid-template-rows: 1fr; opacity: 1; }
 .collapse-inner { overflow: hidden; min-height: 0; }
 
+/* Instagram tiles (components/InstagramFeed.vue) */
+.ig-tile {
+  position: relative; display: block; aspect-ratio: 1; border-radius: 1rem; overflow: hidden; background: #ede9fe;
+  animation: fadeInUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
+}
+.ig-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.16,1,0.3,1); }
+.ig-tile:hover img { transform: scale(1.08); }
+.ig-badge {
+  position: absolute; top: 0.5rem; right: 0.5rem; width: 1.75rem; height: 1.75rem; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: white; background: rgba(0,0,0,0.45);
+}
+.ig-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; padding: 0.75rem; color: white;
+  background: linear-gradient(180deg, transparent 35%, rgba(10,17,40,0.85)); opacity: 0; transition: opacity 0.35s ease;
+}
+.ig-tile:hover .ig-overlay, .ig-tile:focus-visible .ig-overlay { opacity: 1; }
+@media (hover: none) { .ig-overlay { opacity: 1; } }
+.ig-follow {
+  display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border-radius: 1.5rem; background: white;
+  border: 1px solid #f3e8ff; box-shadow: 0 12px 30px -20px rgba(124,58,237,0.5); transition: transform 0.3s, box-shadow 0.3s;
+}
+.ig-follow:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -20px rgba(124,58,237,0.55); }
+.ig-follow-icon {
+  width: 3rem; height: 3rem; flex: none; border-radius: 1rem; display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 1.4rem; background: linear-gradient(45deg, #f59e0b, #ec4899 50%, #7c3aed);
+}
+
 /* Load-more / view-more button */
 .btn-more {
   display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.7rem 1.5rem; border-radius: 999px;
