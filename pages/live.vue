@@ -62,7 +62,7 @@
             </a>
           </div>
         </ScrollReveal>
-        <YouTubeGrid :videos="moreVideos" :featured="false" />
+        <CollapsibleVideos :videos="moreVideos" :initial="2" :max="8" more-link="/media?series=gmp" more-label="All Sunday services" />
       </section>
 
       <section v-if="ppsVideos.length">
@@ -77,7 +77,7 @@
             </a>
           </div>
         </ScrollReveal>
-        <YouTubeGrid :videos="ppsVideos" :featured="false" />
+        <CollapsibleVideos :videos="ppsVideos" :initial="2" :max="8" more-link="/media?series=pps" more-label="All PPS teachings" />
       </section>
     </div>
   </div>
@@ -86,7 +86,7 @@
 <script setup>
 const { data: liveData } = useFetch('/api/social', { query: { source: 'live' } })
 const { data: churchData } = useFetch('/api/social', { query: { source: 'youtube', channel: 'church', limit: 10 } })
-const { data: ppsData } = useFetch('/api/social', { query: { source: 'youtube', channel: 'president', limit: 6 } })
+const { data: ppsData } = useFetch('/api/social', { query: { source: 'youtube', channel: 'president', limit: 8 } })
 
 const live = computed(() => liveData.value || { status: 'offline', videoId: null })
 const churchVideos = computed(() => churchData.value || [])

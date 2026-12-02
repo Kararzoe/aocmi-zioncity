@@ -1,5 +1,5 @@
 <template>
-  <div v-if="videos.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+  <div v-if="videos.length" :class="['grid gap-5 sm:grid-cols-2', cols === 3 ? 'lg:grid-cols-3' : '']">
     <article
       v-for="(v, i) in videos"
       :key="v.id"
@@ -59,6 +59,8 @@ defineProps({
   videos: { type: Array, default: () => [] },
   dark: { type: Boolean, default: false },
   featured: { type: Boolean, default: true },
+  /** columns on large screens: 3 (default) or 2 */
+  cols: { type: Number, default: 3 },
   /** optional { seriesKey: 'Label' } to show a series badge on each card */
   seriesLabels: { type: Object, default: () => ({}) },
 })
