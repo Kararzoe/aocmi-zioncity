@@ -8,7 +8,7 @@
       <div class="relative z-10 text-center px-4 pt-24 pb-12">
         <span class="text-white/60 uppercase tracking-[0.2em] text-xs">Who We Are</span>
         <h1 class="text-4xl md:text-5xl font-bold text-white mt-2">About Us</h1>
-        <p class="text-white/60 text-sm mt-3 max-w-md mx-auto">Zion City — The Heavenly Jerusalem</p>
+        <p class="text-white/60 text-sm mt-3 max-w-md mx-auto">Zion City: The Heavenly Jerusalem</p>
       </div>
     </div>
     <section class="py-16">

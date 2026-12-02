@@ -11,7 +11,7 @@
             </div>
           </div>
           <p class="text-white/60 text-sm leading-relaxed mb-4">
-            Ambassador of Christ Ministries International — devoted to expository preaching and teaching of God's word.
+            Ambassador of Christ Ministries International, devoted to expository preaching and teaching of God's word.
           </p>
           <div class="flex gap-3">
             <a v-for="s in socials" :key="s.icon" :href="s.href" target="_blank"
@@ -39,9 +39,13 @@
         <div>
           <h4 class="font-bold text-sm uppercase tracking-wider mb-4 text-white/80">Contact Us</h4>
           <div class="space-y-3 text-sm text-white/60">
-            <p class="flex items-start gap-2"><i class="fas fa-phone mt-1 text-xs" /> 09113191048</p>
-            <p class="flex items-start gap-2"><i class="fas fa-envelope mt-1 text-xs" /> hello@aocmi.com</p>
-            <p class="flex items-start gap-2"><i class="fas fa-map-marker-alt mt-1 text-xs" /> Jos, Plateau State, Nigeria</p>
+            <a href="tel:+2349113191048" class="flex items-start gap-2 hover:text-white transition"><i class="fas fa-phone mt-1 text-xs" /> 0911 319 1048</a>
+            <a href="mailto:hello@aocmi.com" class="flex items-start gap-2 hover:text-white transition"><i class="fas fa-envelope mt-1 text-xs" /> hello@aocmi.com</a>
+            <a href="https://www.google.com/maps/search/?api=1&query=AOCMI+Arena+Kazizi+Mall+90+Kwang+Road+Rayfield+Jos" target="_blank" rel="noopener noreferrer"
+              class="flex items-start gap-2 hover:text-white transition">
+              <i class="fas fa-map-marker-alt mt-1 text-xs" />
+              <span>AOCMI Arena, Kazizi Mall, 90 Kwang Road, Rayfield, Jos, Plateau State</span>
+            </a>
           </div>
         </div>
       </div>
@@ -74,6 +78,5 @@ const socials = [
   { href: 'https://instagram.com/aocmizioncity', icon: 'fa-instagram', label: 'Instagram' },
   { href: 'https://www.facebook.com/aocmizioncity', icon: 'fa-facebook', label: 'Facebook' },
   { href: 'https://twitter.com/aocmizioncity', icon: 'fa-twitter', label: 'Twitter' },
-  { href: 'https://wa.me/+2349027293178', icon: 'fa-whatsapp', label: 'WhatsApp' },
 ]
 </script>

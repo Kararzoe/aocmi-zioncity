@@ -46,5 +46,5 @@ const del = async (id) => {
     refresh()
   } catch { error('Failed') }
 }
-useHead({ title: 'Admin — Workers' })
+useHead({ title: 'Admin | Workers' })
 </script>

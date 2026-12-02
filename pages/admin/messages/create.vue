@@ -9,7 +9,7 @@
       <div>
         <label class="block text-sm mb-1">Sermon Series (optional)</label>
         <select name="seriesId" class="w-full border p-3 rounded">
-          <option value="">— No Series —</option>
+          <option value="">No series</option>
           <option v-for="s in series" :key="s.id" :value="s.id">{{ s.title }}</option>
         </select>
       </div>
@@ -19,7 +19,7 @@
         <input name="img" type="file" accept="image/*" required class="w-full" />
       </div>
       <div>
-        <label class="block text-sm mb-1">Audio File (optional — .mp3, .m4a)</label>
+        <label class="block text-sm mb-1">Audio File (optional: .mp3, .m4a)</label>
         <input name="audio" type="file" accept="audio/*" class="w-full" />
       </div>
       <button :disabled="loading" class="bg-primary text-white px-6 py-3 rounded disabled:opacity-50">

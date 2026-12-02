@@ -163,7 +163,7 @@
           <div class="absolute -top-3 -left-3 w-16 h-16 bg-[#1a237e]/20 rounded-2xl -z-10" />
         </div>
         <div class="order-1 md:order-2">
-          <span class="purple-text">Zion City — The Heavenly Jerusalem</span>
+          <span class="purple-text">Zion City: The Heavenly Jerusalem</span>
           <h2 class="text-2xl md:text-3xl font-bold my-3">Ambassadors of Christ Ministries International</h2>
           <p class="text-gray-500 text-sm mb-4 leading-relaxed">
             The Ambassadors of Christ Ministries (Zion City) is called with the main objective of propagating the gospel of reconciliation.
@@ -435,7 +435,7 @@ const messages = computed(() => msgData.value?.messages?.slice(0, 6) || [])
 const wordOfTheYear = computed(() => wordData.value)
 const galleryImages = computed(() => (galleryData.value?.photos || []).slice(0, 8).map(p => p.img))
 
-// Live social content (YouTube, Telegram, Facebook) — see server/utils/social.ts
+// Live social content (YouTube, Telegram, Facebook): see server/utils/social.ts
 const { data: social } = useFetch('/api/social', { query: { source: 'home' } })
 const series = computed(() => social.value?.series || [])
 const videos = computed(() => social.value?.videos || [])
@@ -459,7 +459,7 @@ const marqueePhotos = computed(() => {
   const livePhotos = (social.value?.photos || []).filter(p => p.source !== 'local')
   const uploaded = galleryImages.value.map(src => ({ src, url: null, caption: '', source: 'local' }))
   const local = (social.value?.photos || []).filter(p => p.source === 'local')
-  return [...livePhotos, ...uploaded, ...local].slice(0, 24)
+  return [...livePhotos, ...uploaded, ...local].slice(0, 36)
 })
 // Hero rotates live service photos (landscape shots from Telegram albums) with church photos as backup.
 // HeroSlideshow applies a brand colour grade so every photo blends with the design.

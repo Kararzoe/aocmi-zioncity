@@ -14,7 +14,7 @@
       <input name="title" placeholder="Title" required class="w-full border p-3 rounded" />
       <textarea name="body" placeholder="Body / Description" required rows="5" class="w-full border p-3 rounded" />
       <div>
-        <label class="block text-sm mb-1 font-medium">Event Date <span class="text-gray-400 font-normal">(for calendar — optional)</span></label>
+        <label class="block text-sm mb-1 font-medium">Event Date <span class="text-gray-400 font-normal">(for calendar, optional)</span></label>
         <input name="eventDate" type="datetime-local" class="w-full border p-3 rounded" />
       </div>
       <input name="link" placeholder="External link (optional)" class="w-full border p-3 rounded" />

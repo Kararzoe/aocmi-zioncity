@@ -11,14 +11,14 @@
       <div class="bg-white p-6 rounded-lg shadow">
         <h3 class="font-bold mb-4">Recent Messages</h3>
         <div v-for="m in data?.messages" :key="m.id" class="border-b py-2 text-sm">
-          {{ m.title }} — {{ new Date(m.createdAt).toLocaleDateString() }}
+          {{ m.title }} · {{ new Date(m.createdAt).toLocaleDateString() }}
         </div>
         <p v-if="!data?.messages?.length" class="text-gray-400">No messages yet.</p>
       </div>
       <div class="bg-white p-6 rounded-lg shadow">
         <h3 class="font-bold mb-4">Recent Events</h3>
         <div v-for="e in data?.events" :key="e.id" class="border-b py-2 text-sm">
-          {{ e.title }} — {{ e.dateOfEvent }}
+          {{ e.title }} · {{ e.dateOfEvent }}
         </div>
         <p v-if="!data?.events?.length" class="text-gray-400">No events yet.</p>
       </div>

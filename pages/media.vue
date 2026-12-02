@@ -16,7 +16,10 @@
               {{ active ? active.desc : 'Every service, series and teaching from AOCMI Zion City in one place, updated automatically from YouTube and Telegram.' }}
             </p>
             <p v-if="active" class="mt-3 text-xs text-white/50">
-              {{ active.count }} video{{ active.count === 1 ? '' : 's' }}<template v-if="active.telegramCount"> &bull; {{ active.telegramCount }} Telegram post{{ active.telegramCount === 1 ? '' : 's' }}</template>
+              {{ active.count }} video{{ active.count === 1 ? '' : 's' }}<template v-if="active.telegramCount"> &bull; {{ active.telegramCount }} Telegram post{{ active.telegramCount === 1 ? '' : 's' }}</template><template v-if="active.instagramCount"> &bull; {{ active.instagramCount }} Instagram post{{ active.instagramCount === 1 ? '' : 's' }}</template>
+              <a v-if="active.instagram" :href="active.instagram.url" target="_blank" rel="noopener noreferrer" class="ml-2 text-pink-300 hover:text-white">
+                <i class="fab fa-instagram" /> @{{ active.instagram.username }}
+              </a>
             </p>
           </div>
         </Transition>
@@ -74,7 +77,23 @@
         </div>
       </section>
 
-      <p v-if="!pending && !filtered.length && !tgFiltered.length" class="text-center text-gray-400 py-20">
+      <!-- Instagram: the series' own account (e.g. @HOSA_AocmiZc, @Apokalupsisdev) -->
+      <section v-if="igFiltered.length || active?.instagram" class="mt-16">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-xl md:text-2xl font-extrabold text-gray-900">
+              <i class="fab fa-instagram text-pink-500 mr-2" />{{ active?.instagram ? `@${active.instagram.username}` : 'From Instagram' }}
+            </h2>
+            <p class="text-gray-500 text-sm mt-1">Photos and highlights, updated automatically from Instagram.</p>
+          </div>
+          <a v-if="active?.instagram" :href="active.instagram.url" target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-pink-600 hover:underline">
+            Follow on Instagram <i class="fas fa-arrow-right text-xs" />
+          </a>
+        </div>
+        <InstagramFeed :key="selected" :posts="igFiltered" :account="active?.instagram" />
+      </section>
+
+      <p v-if="!pending && !filtered.length && !tgFiltered.length && !igFiltered.length && !active?.instagram" class="text-center text-gray-400 py-20">
         Nothing in this series yet. Check back soon!
       </p>
     </div>
@@ -99,6 +118,8 @@ const selected = computed({
 const active = computed(() => series.value.find((s) => s.key === selected.value) || null)
 const filtered = computed(() => (selected.value === 'all' ? videos.value : videos.value.filter((v) => v.series === selected.value)))
 const tgFiltered = computed(() => (selected.value === 'all' ? telegram.value : telegram.value.filter((p) => p.series === selected.value)))
+const instagram = computed(() => data.value?.instagram || [])
+const igFiltered = computed(() => (selected.value === 'all' ? instagram.value : instagram.value.filter((p) => p.series === selected.value)))
 
 const shown = ref(9)
 const tgShown = ref(6)

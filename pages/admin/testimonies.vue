@@ -46,5 +46,5 @@ const remove = async (id) => {
   await $fetch('/api/testimonies', { method: 'DELETE', body: { id } })
   refresh()
 }
-useHead({ title: 'Admin — Testimonies' })
+useHead({ title: 'Admin | Testimonies' })
 </script>

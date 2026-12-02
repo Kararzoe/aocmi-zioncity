@@ -9,7 +9,7 @@
 
     <div class="bento-grid">
 
-      <!-- CELL 1: Big — Latest Message -->
+      <!-- CELL 1: Big: Latest Message -->
       <ScrollReveal anim="zoomIn" delay="0s" class="bento-cell bento-big">
         <div class="w-full h-full relative noise" style="background: linear-gradient(135deg, #0a1128 0%, #1a237e 60%, #4a148c 100%)">
           <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 30px 30px" />
@@ -29,7 +29,7 @@
         </div>
       </ScrollReveal>
 
-      <!-- CELL 2: Tall — Pastor -->
+      <!-- CELL 2: Tall: Pastor -->
       <ScrollReveal anim="fadeLeft" delay="0.1s" class="bento-cell bento-tall">
         <div class="w-full h-full relative overflow-hidden">
           <img src="/img/dr-prince-buma.jpg" class="w-full h-full object-cover" alt="Pastor" />
@@ -44,7 +44,7 @@
         </div>
       </ScrollReveal>
 
-      <!-- CELL 3: Normal — Events -->
+      <!-- CELL 3: Normal: Events -->
       <ScrollReveal anim="fadeUp" delay="0.2s" class="bento-cell">
         <NuxtLink to="/events" class="block w-full h-full relative overflow-hidden">
           <img src="/img/church-1.jpg" class="w-full h-full object-cover" alt="Events" />
@@ -57,7 +57,7 @@
         </NuxtLink>
       </ScrollReveal>
 
-      <!-- CELL 6: Normal — Music -->
+      <!-- CELL 6: Normal: Music -->
       <ScrollReveal anim="zoomIn" delay="0.3s" class="bento-cell">
         <NuxtLink to="/our-music" class="block w-full h-full relative noise" style="background: linear-gradient(135deg, #0ea5e9, #0284c7, #075985)">
           <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
@@ -74,7 +74,7 @@
         </NuxtLink>
       </ScrollReveal>
 
-      <!-- CELL 7: Normal — Healing School -->
+      <!-- CELL 7: Normal: Healing School -->
       <ScrollReveal anim="fadeRight" delay="0.35s" class="bento-cell">
         <NuxtLink to="/healing-school" class="block w-full h-full relative overflow-hidden">
           <img src="/img/healing-sch-new.png" class="w-full h-full object-cover" alt="Healing School" />
@@ -87,7 +87,7 @@
         </NuxtLink>
       </ScrollReveal>
 
-      <!-- CELL 8: Normal — Devotionals -->
+      <!-- CELL 8: Normal: Devotionals -->
       <ScrollReveal anim="fadeUp" delay="0.4s" class="bento-cell">
         <NuxtLink to="/devotionals" class="block w-full h-full relative noise" style="background: linear-gradient(135deg, #7c3aed, #4f46e5, #4338ca)">
           <div class="absolute inset-0 flex flex-col items-center justify-center p-4 text-center">

@@ -28,7 +28,7 @@
 // Two rows of live church photos drifting in opposite directions.
 // Each row is duplicated so the loop is seamless (track scrolls by exactly -50%).
 const props = defineProps({ photos: { type: Array, default: () => [] } })
-const icons = { facebook: 'fab fa-facebook', telegram: 'fab fa-telegram', local: 'fas fa-church' }
+const icons = { facebook: 'fab fa-facebook', telegram: 'fab fa-telegram', instagram: 'fab fa-instagram', local: 'fas fa-church' }
 const rows = computed(() => {
   const half = Math.ceil(props.photos.length / 2)
   return [props.photos.slice(0, half), props.photos.slice(half)]

@@ -75,5 +75,5 @@ const submit = async (e) => {
     loading.value = false
   }
 }
-useHead({ title: 'Admin — Givings' })
+useHead({ title: 'Admin | Givings' })
 </script>

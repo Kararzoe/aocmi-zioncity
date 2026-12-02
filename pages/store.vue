@@ -14,7 +14,7 @@
           <h3 class="text-xl font-bold mb-4 flex items-center gap-2"><i class="fas fa-book text-[#1a237e]" /> Apokalupsis</h3>
           <div class="bg-gray-50 rounded-2xl p-6 text-center">
             <img src="/img/apokalopsis.png" alt="Apokalupsis" class="rounded-xl max-w-[200px] mx-auto mb-4" />
-            <p class="text-gray-500 text-sm mb-4">Our celestial harbinger — devotional publications from AOCMI Zion City</p>
+            <p class="text-gray-500 text-sm mb-4">Our celestial harbinger: devotional publications from AOCMI Zion City</p>
             <NuxtLink to="/devotionals" class="btn-blue text-sm inline-block">View Apokalupsis →</NuxtLink>
           </div>
         </div>

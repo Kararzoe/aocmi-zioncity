@@ -22,5 +22,5 @@
 definePageMeta({ layout: 'admin' })
 const { data } = await useFetch('/api/healing-school')
 const entries = computed(() => data.value?.entries || [])
-useHead({ title: 'Admin — Healing School' })
+useHead({ title: 'Admin | Healing School' })
 </script>

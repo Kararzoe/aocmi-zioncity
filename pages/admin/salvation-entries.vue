@@ -33,5 +33,5 @@ definePageMeta({ layout: 'admin' })
 // Fetch directly via server route
 const { data } = await useFetch('/api/salvation-entries')
 const contacts = computed(() => data.value?.contacts || [])
-useHead({ title: 'Admin — Salvation Entries' })
+useHead({ title: 'Admin | Salvation Entries' })
 </script>

@@ -60,7 +60,7 @@ export interface LivePhoto {
   url: string | null
   caption: string
   date: string | null
-  source: 'facebook' | 'telegram' | 'local'
+  source: 'facebook' | 'telegram' | 'instagram' | 'local'
 }
 
 export const SOCIAL = {
@@ -97,6 +97,11 @@ async function fetchText(url: string) {
   return res.text()
 }
 
+/** House style: no long dashes. "A — B" → "A, B"; ranges like "8th–14th" → "8th-14th". */
+export function noDash(s = '') {
+  return s.replace(/\s*—\s*/g, ', ').replace(/–/g, '-')
+}
+
 function decodeEntities(s = '') {
   return s
     .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
@@ -123,7 +128,7 @@ export const getYouTubeVideos = defineCachedFunction(
       for (const [, entry] of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
         const pick = (re: RegExp) => (entry.match(re) || [])[1] || ''
         const id = pick(/<yt:videoId>([^<]+)/)
-        const title = decodeEntities(pick(/<title>([^<]*)/)).trim()
+        const title = noDash(decodeEntities(pick(/<title>([^<]*)/))).trim()
         // The channel often uploads the same service twice (stream + edit, slightly different
         // titles). Treat videos with the same title start on the same day as one.
         const key = title.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 24) + pick(/<published>(\d{4}-\d\d-\d\d)/)
@@ -205,7 +210,7 @@ async function scrapeChannelTab(channel: ChannelKey, tab: 'streams' | 'videos'):
     const out: Video[] = []
     for (const part of html.split('"lockupViewModel":{').slice(1)) {
       const id = (part.match(/"contentId":"([\w-]{11})"/) || [])[1]
-      const title = unescapeJson((part.match(/"title":\{"content":"((?:[^"\\]|\\.)*)"/) || [])[1] || '').trim()
+      const title = noDash(unescapeJson((part.match(/"title":\{"content":"((?:[^"\\]|\\.)*)"/) || [])[1] || '')).trim()
       if (!id || !title) continue
       const meta = [...part.slice(0, 6000).matchAll(/"text":\{"content":"([^"]*)"/g)].map((m) => m[1])
       const when = meta.find((t) => /ago/i.test(t)) || ''
@@ -228,13 +233,14 @@ async function scrapeChannelTab(channel: ChannelKey, tab: 'streams' | 'videos'):
 /** Every video we can find, de-duplicated and tagged with a series, newest first. */
 export const getMediaLibrary = defineCachedFunction(
   async () => {
-    const [rssChurch, streams, uploads, rssPps, ppsUploads, posts] = await Promise.all([
+    const [rssChurch, streams, uploads, rssPps, ppsUploads, posts, instagram] = await Promise.all([
       getYouTubeVideos('church', 15),
       scrapeChannelTab('church', 'streams'),
       scrapeChannelTab('church', 'videos'),
       getYouTubeVideos('president', 15),
       scrapeChannelTab('president', 'videos'),
       getTelegramPosts(),
+      getAllInstagramPosts(24),
     ])
     const rssDates = new Map([...rssChurch, ...rssPps].map((v) => [v.id, v.publishedAt]))
     const seenIds = new Set<string>()
@@ -267,20 +273,25 @@ export const getMediaLibrary = defineCachedFunction(
     videos.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''))
 
     const telegram = posts.filter((p) => p.title.length > 3)
+    const accounts = instagramAccounts()
     const series = SERIES.map((s) => {
       const vids = videos.filter((v) => v.series === s.key)
       const tg = telegram.filter((p) => p.series === s.key)
+      const ig = instagram.filter((p) => p.series === s.key)
+      const account = accounts.find((a) => a.series === s.key)
       return {
         key: s.key, label: s.label, short: s.short, icon: s.icon, desc: s.desc,
-        count: vids.length, telegramCount: tg.length,
-        cover: vids[0] ? `https://i.ytimg.com/vi/${vids[0].id}/hqdefault.jpg` : tg[0]?.image || null,
-        latest: vids[0]?.publishedAt || tg[0]?.date || null,
+        count: vids.length, telegramCount: tg.length, instagramCount: ig.length,
+        // the series' own Instagram account, shown as "Follow @..." even before it's connected
+        instagram: account ? { username: account.username, url: account.url } : null,
+        cover: ig[0]?.image || (vids[0] ? `https://i.ytimg.com/vi/${vids[0].id}/hqdefault.jpg` : tg[0]?.image || null),
+        latest: [vids[0]?.publishedAt, tg[0]?.date, ig[0]?.date].filter(Boolean).sort().pop() || null,
       }
-    }).filter((s) => s.count + s.telegramCount > 0)
+    }).filter((s) => s.count + s.telegramCount + s.instagramCount > 0 || s.instagram)
 
-    return { series, videos, telegram }
+    return { series, videos, telegram, instagram }
   },
-  { name: 'media-library-v2', maxAge: 1800, swr: true },
+  { name: 'media-library-v3', maxAge: 1800, swr: true },
 )
 
 /** Landscape photos from recent service albums, for the homepage hero. */
@@ -300,12 +311,12 @@ export async function getHeroPhotos(limit = 4): Promise<LivePhoto[]> {
 /* ───────────────────────────── Telegram ───────────────────────────── */
 
 function telegramTextToPlain(fragment: string) {
-  return decodeEntities(
+  return noDash(decodeEntities(
     fragment
       .replace(/<br\s*\/?>/gi, '\n')
       .replace(/<i class="emoji"[^>]*><b>([^<]*)<\/b><\/i>/g, '$1')
       .replace(/<[^>]+>/g, ''),
-  )
+  ))
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean)
@@ -356,7 +367,8 @@ export const getTelegramPosts = defineCachedFunction(
     const all: TelegramPost[] = []
     try {
       let before: number | null = null
-      for (let p = 0; p < 2; p++) {
+      // 5 pages ≈ 100 posts: plenty of service photos and message history
+      for (let p = 0; p < 5; p++) {
         const html = await fetchText(`https://t.me/s/${channel}${before ? `?before=${before}` : ''}`)
         const posts = parseTelegramPage(html, channel)
         if (!posts.length) break
@@ -369,7 +381,7 @@ export const getTelegramPosts = defineCachedFunction(
     const unique = [...new Map(all.map((p) => [p.id, p])).values()]
     return unique.sort((a, b) => b.id - a.id)
   },
-  { name: 'tg-posts-v2', maxAge: 900, swr: true },
+  { name: 'tg-posts-v3', maxAge: 900, swr: true },
 )
 
 /** Posts with a caption, for "download this message" lists. */
@@ -437,10 +449,22 @@ const LOCAL_PHOTOS: LivePhoto[] = [
   '/img/photo_2026-03-16_21-54-37.jpg',
 ].map((src) => ({ src, url: null, caption: '', date: null, source: 'local' as const }))
 
-/** Facebook photos first (when configured), then Telegram, topped up with local photos. */
+/** Photos from Instagram + Facebook (when connected) and Telegram, mixed together, topped up with local photos. */
 export async function getLivePhotos(limit = 24): Promise<LivePhoto[]> {
-  const [fb, tg] = await Promise.all([getFacebookPhotos(limit), getTelegramPhotos(limit)])
-  const out = [...fb, ...tg]
+  const [fb, tg, ig] = await Promise.all([
+    getFacebookPhotos(limit),
+    getTelegramPhotos(limit),
+    getAllInstagramPosts(12),
+  ])
+  const igPhotos: LivePhoto[] = ig
+    .filter((p) => !p.isVideo)
+    .flatMap((p) => p.images.slice(0, 3).map((src) => ({ src, url: p.url, caption: p.title, date: p.date, source: 'instagram' as const })))
+  // interleave the sources so one channel doesn't dominate
+  const sources = [igPhotos, fb, tg].filter((l) => l.length)
+  const out: LivePhoto[] = []
+  for (let i = 0; out.length < limit && sources.some((l) => i < l.length); i++) {
+    for (const l of sources) if (l[i] && out.length < limit) out.push(l[i])
+  }
   for (const p of LOCAL_PHOTOS) {
     if (out.length >= limit) break
     out.push(p)

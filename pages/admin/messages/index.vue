@@ -42,5 +42,5 @@ const del = async (slug) => {
     refresh()
   } catch { error('Failed to delete') }
 }
-useHead({ title: 'Admin — Messages' })
+useHead({ title: 'Admin | Messages' })
 </script>

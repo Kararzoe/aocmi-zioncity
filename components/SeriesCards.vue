@@ -13,7 +13,7 @@
       <span class="series-card-body">
         <span class="series-card-title">{{ s.label }}</span>
         <span class="series-card-meta">
-          {{ s.count }} video{{ s.count === 1 ? '' : 's' }}<template v-if="s.telegramCount"> &bull; {{ s.telegramCount }} on Telegram</template>
+          {{ s.count }} video{{ s.count === 1 ? '' : 's' }}<template v-if="s.telegramCount"> &bull; {{ s.telegramCount }} on Telegram</template><template v-if="s.instagramCount"> &bull; {{ s.instagramCount }} on Instagram</template>
         </span>
         <span class="series-card-cta">Explore <i class="fas fa-arrow-right text-[10px]" /></span>
       </span>

@@ -54,7 +54,53 @@
           </div>
         </NuxtLink>
       </div>
-      <p v-if="!devotionals.length" class="text-center text-gray-400 mt-8">No devotionals yet. Check back soon!</p>
+      <!-- Live devotionals from Telegram + @Apokalupsisdev on Instagram (updates automatically) -->
+      <section v-if="liveItems.length" :class="devotionals.length ? 'mt-16' : ''">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-6">
+          <div>
+            <span class="purple-text text-xs">Daily word</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-gray-900 mt-1">Latest Apokalupsis Devotionals</h2>
+          </div>
+          <div class="flex flex-wrap gap-3 text-sm">
+            <a v-if="igAccount" :href="igAccount.url" target="_blank" rel="noopener noreferrer" class="font-semibold text-pink-600 hover:underline">
+              <i class="fab fa-instagram" /> @{{ igAccount.username }}
+            </a>
+            <a href="https://t.me/zioncitymessages" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-600 hover:underline">
+              <i class="fab fa-telegram" /> Telegram
+            </a>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-2 gap-6">
+          <ScrollReveal v-for="(d, i) in liveItems.slice(0, shown)" :key="d.id" anim="fadeUp" :delay="`${(i % 2) * 0.08}s`">
+            <article class="bg-white rounded-3xl shadow-md border border-gray-100 overflow-hidden h-full flex flex-col">
+              <img v-if="d.image" :src="d.image" :alt="d.title" loading="lazy" referrerpolicy="no-referrer" class="w-full h-56 object-cover" />
+              <div class="p-6 flex-1 flex flex-col">
+                <p class="text-[11px] font-semibold uppercase tracking-wider text-[#7c3aed]">
+                  <i :class="d.source === 'instagram' ? 'fab fa-instagram' : 'fab fa-telegram'" />
+                  {{ d.date ? new Date(d.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) : '' }}
+                </p>
+                <h3 class="font-extrabold text-lg text-gray-900 mt-1 leading-snug">{{ d.title }}</h3>
+                <p :class="['text-sm text-gray-600 leading-relaxed mt-3 whitespace-pre-line', open[d.id] ? '' : 'line-clamp-4']">{{ body(d) }}</p>
+                <div class="mt-auto pt-4 flex items-center justify-between gap-3">
+                  <button v-if="body(d).length > 220" type="button" class="text-sm font-semibold text-[#1a237e] hover:underline" @click="open[d.id] = !open[d.id]">
+                    {{ open[d.id] ? 'Show less' : 'Read more' }}
+                  </button>
+                  <a :href="d.url" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-gray-500 hover:text-[#7c3aed] ml-auto">
+                    Open on {{ d.source === 'instagram' ? 'Instagram' : 'Telegram' }} <i class="fas fa-arrow-right text-[10px]" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          </ScrollReveal>
+        </div>
+        <div v-if="liveItems.length > shown" class="text-center mt-8">
+          <button type="button" class="btn-more" @click="shown += 4"><i class="fas fa-chevron-down" /> More devotionals</button>
+        </div>
+      </section>
+
+      <div v-if="!devotionals.length && !liveItems.length" class="max-w-xl mx-auto mt-4">
+        <InstagramFeed :posts="[]" :account="igAccount" />
+      </div>
     </div>
   </div>
 </template>
@@ -62,13 +108,25 @@
 <script setup>
 const { data } = useFetch('/api/devotionals')
 const devotionals = computed(() => data.value?.devotionals || [])
+
+const { data: live } = useFetch('/api/social', { query: { source: 'devotionals', limit: 30 } })
+const liveItems = computed(() => live.value?.items || [])
+const igAccount = computed(() => live.value?.instagram || { username: 'Apokalupsisdev', url: 'https://www.instagram.com/Apokalupsisdev/' })
+const shown = ref(4)
+const open = reactive({})
+// the body without the title line(s) already shown as the heading
+const body = (d) => {
+  const lines = (d.text || '').split('\n')
+  const drop = d.title.includes(':') && lines[1] ? 2 : 1
+  return lines.slice(drop).join('\n').trim()
+}
 const copied = ref(false)
 const copy = (text) => {
   navigator.clipboard.writeText(text)
   copied.value = true
   setTimeout(() => { copied.value = false }, 2000)
 }
-useHead({ title: 'Apokalupsis — Devotionals' })
+useHead({ title: 'Apokalupsis Devotionals' })
 </script>
 
 <style scoped>

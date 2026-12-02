@@ -27,10 +27,18 @@
             <a href="https://t.me/zioncitymessages" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-semibold text-sky-600 hover:underline">
               <i class="fab fa-telegram" /> Telegram
             </a>
+            <a href="https://www.instagram.com/aocmizioncity/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 font-semibold text-pink-600 hover:underline">
+              <i class="fab fa-instagram" /> Instagram
+            </a>
           </div>
         </div>
       </ScrollReveal>
-      <PhotoLightbox :images="livePhotos.map(p => p.src)" />
+      <PhotoLightbox :images="livePhotos.slice(0, liveShown).map(p => p.src)" />
+      <div v-if="livePhotos.length > liveShown" class="text-center mt-8">
+        <button type="button" class="btn-more" @click="liveShown += 16">
+          <i class="fas fa-images" /> Load more photos <span class="text-gray-400 font-medium">({{ livePhotos.length - liveShown }} more)</span>
+        </button>
+      </div>
     </section>
 
     <section class="max-w-6xl mx-auto px-4 py-16">
@@ -48,7 +56,8 @@
 
 <script setup>
 const { data } = useFetch('/api/gallery')
-const { data: social } = useFetch('/api/social', { query: { source: 'photos', limit: 36 } })
+const { data: social } = useFetch('/api/social', { query: { source: 'photos', limit: 72 } })
+const liveShown = ref(24)
 
 const photos = computed(() => data.value?.photos || [])
 const livePhotos = computed(() => (social.value || []).filter(p => p.source !== 'local'))
