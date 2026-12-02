@@ -14,7 +14,9 @@ export default defineEventHandler(async (event) => {
       prisma.message.findMany({ where, orderBy: { id: 'desc' }, skip: (page - 1) * perPage, take: perPage, include: { series: true } }),
       prisma.message.count({ where }),
     ])
-    return { messages, total, pages: Math.ceil(total / perPage) }
+    // house style: no long dashes, even in text typed into the admin panel
+    const clean = messages.map((m) => ({ ...m, title: noDash(m.title), description: noDash(m.description) }))
+    return { messages: clean, total, pages: Math.ceil(total / perPage) }
   }
 
   if (event.method === 'POST') {
@@ -35,7 +37,7 @@ export default defineEventHandler(async (event) => {
       ? await saveFile({ arrayBuffer: async () => audioFile.data.buffer, name: audioFile.filename || 'audio.mp3' }, 'messages/audio')
       : ''
     const message = await prisma.message.create({
-      data: { userId: user.id, title, image, description: desc, link, audio, slug: makeSlug(title), seriesId: seriesId ? parseInt(seriesId) : null, seriesOrder: seriesOrder ? parseInt(seriesOrder) : null },
+      data: { userId: user.id, title: noDash(title), image, description: noDash(desc), link, audio, slug: makeSlug(title), seriesId: seriesId ? parseInt(seriesId) : null, seriesOrder: seriesOrder ? parseInt(seriesOrder) : null },
     })
     return message
   }
