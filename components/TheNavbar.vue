@@ -127,6 +127,8 @@ const groups = computed(() => [
   {
     label: 'Ministry', icon: 'fa-church',
     links: [
+      { href: '/media?series=hosa', label: 'HOSA', sub: 'His Outstretched Arm: outreach & evangelism', icon: 'fa-hands-holding-circle' },
+      { href: '/devotionals', label: 'Apokalupsis', sub: 'Daily devotionals & Apokalupsis Sunday', icon: 'fa-book-open' },
       { href: '/about-us', label: 'About Us', sub: 'Our story & leadership', icon: 'fa-circle-info' },
       { href: '/events', label: 'Events', sub: 'Church calendar', icon: 'fa-calendar-days' },
       { href: '/news', label: 'News', sub: 'Updates & announcements', icon: 'fa-newspaper' },

@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
         getYouTubeLiveStatus(),
         getTelegramMessages(12),
         getLivePhotos(36),
-        getHeroPhotos(5),
+        getHeroPhotos(8),
       ])
       return { series: library.series, videos: library.videos, live, telegram, photos, hero }
     }

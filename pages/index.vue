@@ -461,14 +461,25 @@ const marqueePhotos = computed(() => {
   const local = (social.value?.photos || []).filter(p => p.source === 'local')
   return [...livePhotos, ...uploaded, ...local].slice(0, 36)
 })
-// Hero rotates live service photos (landscape shots from Telegram albums) with church photos as backup.
+// Hero rotates up to 12 photos: live service shots (landscape photos from recent Telegram albums,
+// refreshed automatically) alternating with curated church photos (public/img/hero, 1920px).
 // HeroSlideshow applies a brand colour grade so every photo blends with the design.
-const heroImages = computed(() => [
-  ...(social.value?.hero || []),
-  { src: '/img/home-page-1.png', caption: 'Welcome to Zion City' },
-  { src: '/img/church-1.jpg', caption: 'Worship at Zion City' },
-  { src: '/img/photo_2026-03-16_21-54-09.jpg', caption: 'Life & fellowship at AOCMI' },
-])
+const HERO_CHURCH = [
+  { src: '/img/hero/pastor-ministering.jpg', caption: 'Dr. Prince Buma ministering at Zion City' },
+  { src: '/img/hero/healing-school-3.jpg', caption: 'Healing School: Praise Report' },
+  { src: '/img/hero/zion-city-service.jpg', caption: 'Worship at Zion City' },
+  { src: '/img/hero/healing-school-1.jpg', caption: 'Healing School ministration' },
+  { src: '/img/hero/healing-school-2.jpg', caption: 'Healing School ministration' },
+]
+const heroImages = computed(() => {
+  const live = social.value?.hero || []
+  const out = []
+  for (let i = 0; out.length < 12 && (i < live.length || i < HERO_CHURCH.length); i++) {
+    if (live[i]) out.push(live[i])
+    if (HERO_CHURCH[i]) out.push(HERO_CHURCH[i])
+  }
+  return out.slice(0, 12)
+})
 const news = computed(() => newsData.value?.news?.slice(0, 3) || [])
 const testimonies = computed(() => testimonyData.value?.testimonies?.slice(0, 3) || [])
 

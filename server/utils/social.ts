@@ -300,8 +300,8 @@ export async function getHeroPhotos(limit = 4): Promise<LivePhoto[]> {
   const out: LivePhoto[] = []
   // Apokalupsis albums are photographed devotional pages: too much text behind a headline.
   for (const p of posts.filter((x) => x.photos.length >= 3 && x.series !== 'apokalupsis')) {
-    // a few photos per album so the hero shows variety
-    const picks = p.photos.filter((_, i) => p.landscape?.[i]).slice(0, 3)
+    // two photos per album so the hero shows many different services
+    const picks = p.photos.filter((_, i) => p.landscape?.[i]).slice(0, 2)
     for (const src of picks) out.push({ src, url: p.url, caption: p.title, date: p.date, source: 'telegram' })
     if (out.length >= limit) break
   }
