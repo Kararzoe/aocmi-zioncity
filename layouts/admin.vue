@@ -57,6 +57,7 @@ const adminLinks = [
   { href: '/admin/word-of-the-year', label: 'Word of the Year', icon: 'fa-star' },
   { href: '/admin/givings', label: 'Givings', icon: 'fa-hand-holding-heart' },
   { href: '/admin/devotionals', label: 'Devotionals', icon: 'fa-book-open' },
+  { href: '/admin/devotional-orders', label: 'Devotional Orders', icon: 'fa-box' },
   { href: '/admin/workers', label: 'Workers', icon: 'fa-user' },
   { href: '/admin/gallery', label: 'Gallery', icon: 'fa-images' },
   { href: '/admin/prayer-requests', label: 'Prayer Requests', icon: 'fa-pray' },

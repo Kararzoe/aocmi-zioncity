@@ -6,6 +6,16 @@
     </div>
     <div class="max-w-6xl mx-auto px-4 py-12">
 
+      <!-- Order printed copies -->
+      <NuxtLink to="/devotionals/order" class="group flex flex-col sm:flex-row items-center gap-6 rounded-3xl p-6 md:p-8 mb-12 text-white text-center sm:text-left shadow-lg" style="background: linear-gradient(135deg, #1a237e, #7c3aed)">
+        <img src="/img/apokalupsis-cover.jpg" alt="Apokalupsis devotional cover" class="w-24 rounded-md shadow-2xl group-hover:-rotate-3 transition-transform duration-300" />
+        <span class="flex-1">
+          <span class="block text-xl md:text-2xl font-extrabold">Get your own printed copy</span>
+          <span class="block text-white/75 text-sm mt-1">Order Apokalupsis for yourself, your family and friends. Pick up at church or have it delivered.</span>
+        </span>
+        <span class="bg-white text-[#1a237e] font-bold text-sm px-6 py-3 rounded-full shrink-0">Order copies <i class="fas fa-arrow-right text-xs ml-1" /></span>
+      </NuxtLink>
+
       <!-- Church Account Details -->
       <div class="max-w-xl mx-auto mb-12">
         <div class="rounded-2xl overflow-hidden shadow-lg border border-gray-100" style="opacity:0;animation:slideUp 0.5s ease forwards">

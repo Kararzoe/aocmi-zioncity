@@ -69,6 +69,39 @@ model Devotional {
   @@map("devotionals")
 }
 
+model DevotionalOrder {
+  id        Int      @id @default(autoincrement())
+  reference String   @unique
+  fullname  String
+  phone     String
+  email     String   @default("")
+  edition   String
+  quantity  Int
+  unitPrice Int      @map("unit_price") // naira, fixed at the time of ordering
+  total     Int
+  method    String // pickup | delivery
+  address   String   @default("")
+  city      String   @default("")
+  state     String   @default("")
+  country   String   @default("")
+  note      String   @default("")
+  status    String   @default("new") // new | paid | completed | cancelled
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@index([phone, createdAt])
+  @@map("devotional_orders")
+}
+
+// Single row (id 1): what the order page is currently selling
+model DevotionalOrderSetting {
+  id        Int      @id @default(1)
+  edition   String
+  price     Int
+  open      Boolean  @default(true)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  @@map("devotional_order_settings")
+}
+
 model Announcement {
   id        Int      @id @default(autoincrement())
   text      String

@@ -1,6 +1,6 @@
 <template>
   <div>
-    <div class="grid md:grid-cols-4 gap-4 mb-8">
+    <div class="grid md:grid-cols-5 gap-4 mb-8">
       <div v-for="stat in stats" :key="stat.label" class="bg-white p-6 rounded-lg shadow">
         <h3 class="text-gray-500 text-sm">{{ stat.label }}</h3>
         <p class="text-3xl font-bold">{{ stat.value }}</p>
@@ -33,6 +33,7 @@ const stats = computed(() => [
   { label: 'Healing School', value: data.value?.healingCount || 0 },
   { label: 'Salvation Entries', value: data.value?.salvationCount || 0 },
   { label: 'Prayer Requests', value: data.value?.prayerCount || 0, badge: data.value?.prayerCount > 0 ? data.value.prayerCount : null },
+  { label: 'New Devotional Orders', value: data.value?.orderCount || 0, badge: data.value?.orderCount || null },
   { label: 'Newsletter Subscribers', value: data.value?.newsletterCount || 0 },
 ])
 useHead({ title: 'Admin Dashboard' })
