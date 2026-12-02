@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   if (event.method === 'GET') {
     const message = await prisma.message.findUnique({ where: { slug }, include: { series: true } })
     if (!message) throw createError({ statusCode: 404, message: 'Not found' })
-    return message
+    return { ...message, title: noDash(message.title), description: noDash(message.description) }
   }
 
   if (event.method === 'PUT') {
